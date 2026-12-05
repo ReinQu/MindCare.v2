@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# 本地配置与数据（不入库）
+.env
+*.db
+*.sqlite3
+chroma_data/
+backend/media/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 评测中间产物（最终 result.json / report.md 会提交）
+backend/evals/reports/tmp/
+backend/evals/reports/*/items.jsonl
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.obsidian/
+
+# v2 ����ģ������
+settings.local.json
