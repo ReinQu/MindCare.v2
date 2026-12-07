@@ -18,6 +18,7 @@ import type {
   ExploreScaleDetail,
   ExploreScaleSummary,
   InterpretResponse,
+  KnowledgeSearchResult,
   LLMSettings,
   LLMSettingsUpdate,
   LLMTestRequest,
@@ -25,6 +26,8 @@ import type {
   ScaleDetail,
   ScaleSummary,
   UsageList,
+  WikiArticleDetail,
+  WikiArticleList,
 } from './types'
 import { extractSseEvents } from './utils/sse'
 
@@ -301,4 +304,18 @@ export function listExploreReflections(limit = 20, offset = 0): Promise<ExploreR
 
 export function deleteExploreReflection(reflectionId: number): Promise<void> {
   return request<void>(`/explore/reflections/${reflectionId}`, { method: 'DELETE' })
+}
+
+export function listWikiArticles(tag?: string): Promise<WikiArticleList> {
+  const query = tag ? `?tag=${encodeURIComponent(tag)}` : ''
+  return request<WikiArticleList>(`/knowledge/articles${query}`)
+}
+
+export function getWikiArticle(slug: string): Promise<WikiArticleDetail> {
+  return request<WikiArticleDetail>(`/knowledge/articles/${encodeURIComponent(slug)}`)
+}
+
+export function searchKnowledge(q: string, k = 5): Promise<KnowledgeSearchResult> {
+  const params = new URLSearchParams({ q, k: String(k) })
+  return request<KnowledgeSearchResult>(`/knowledge/search?${params.toString()}`)
 }

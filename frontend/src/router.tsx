@@ -12,6 +12,8 @@ import NotFound from './pages/NotFound'
 import Questionnaire from './pages/Questionnaire'
 import Report from './pages/Report'
 import Settings from './pages/Settings'
+import WikiArticle from './pages/WikiArticle'
+import WikiList from './pages/WikiList'
 
 export const routes = [
   {
@@ -25,6 +27,8 @@ export const routes = [
       { path: 'history', element: <History /> },
       { path: 'chat', element: <Chat /> },
       { path: 'chat/:sessionId', element: <Chat /> },
+      { path: 'wiki', element: <WikiList /> },
+      { path: 'wiki/:slug', element: <WikiArticle /> },
       { path: 'explore', element: <ExploreHome /> },
       { path: 'explore/reflect', element: <ExploreReflect /> },
       { path: 'explore/result/:id', element: <ExploreResult /> },

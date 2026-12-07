@@ -29,7 +29,11 @@ function BrandLogo() {
   )
 }
 
-function NavIcon({ name }: { name: 'home' | 'chat' | 'history' | 'explore' | 'settings' }) {
+function NavIcon({
+  name,
+}: {
+  name: 'home' | 'chat' | 'wiki' | 'history' | 'explore' | 'settings'
+}) {
   const props = {
     width: 17,
     height: 17,
@@ -54,6 +58,13 @@ function NavIcon({ name }: { name: 'home' | 'chat' | 'history' | 'explore' | 'se
       return (
         <svg {...props}>
           <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+        </svg>
+      )
+    case 'wiki':
+      return (
+        <svg {...props}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
         </svg>
       )
     case 'history':
@@ -83,6 +94,7 @@ function NavIcon({ name }: { name: 'home' | 'chat' | 'history' | 'explore' | 'se
 const NAV_ITEMS = [
   { to: '/', label: '首页', end: true, icon: 'home' as const },
   { to: '/chat', label: '问答', end: false, icon: 'chat' as const },
+  { to: '/wiki', label: '知识库', end: false, icon: 'wiki' as const },
   { to: '/history', label: '历史', end: false, icon: 'history' as const },
   { to: '/explore', label: '探索', end: false, icon: 'explore' as const },
   { to: '/settings', label: '设置', end: false, icon: 'settings' as const },

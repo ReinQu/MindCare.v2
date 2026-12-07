@@ -90,12 +90,52 @@ class KnowledgeHitOut(BaseModel):
     title: str
     section: str
     chunk_index: int
+    section_index: int = 0
 
 
 class KnowledgeSearchOut(BaseModel):
     query: str
     items: list[KnowledgeHitOut]
     total: int
+
+
+class WikiScaleLinkOut(BaseModel):
+    label: str
+    to: str
+
+
+class WikiArticleSectionOut(BaseModel):
+    index: int
+    anchor: str
+    title: str
+    markdown: str
+
+
+class WikiArticleSummaryOut(BaseModel):
+    slug: str
+    source: str
+    title: str
+    summary: str
+    tags: list[str]
+    section_count: int
+    updated_at: str
+
+
+class WikiArticleListOut(BaseModel):
+    items: list[WikiArticleSummaryOut]
+    total: int
+
+
+class WikiArticleDetailOut(BaseModel):
+    slug: str
+    source: str
+    title: str
+    summary: str
+    tags: list[str]
+    updated_at: str
+    sections: list[WikiArticleSectionOut]
+    related: list[WikiArticleSummaryOut]
+    scale_links: list[WikiScaleLinkOut]
 
 
 class ChatMessageIn(BaseModel):
@@ -116,6 +156,7 @@ class CitationOut(BaseModel):
     section: str
     source: str
     score: float
+    section_index: int = 0
 
 
 class ChatResponse(BaseModel):

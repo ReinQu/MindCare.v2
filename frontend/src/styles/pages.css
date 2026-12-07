@@ -786,3 +786,119 @@
   font-size: 0.9rem;
   color: var(--accent-strong);
 }
+
+/* M9-Lite 知识库 Wiki 与引用回链 */
+.citation-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.citation-link:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.wiki-search-form {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.wiki-search-form .field-control {
+  flex: 1;
+  min-width: 220px;
+}
+
+.wiki-search-results {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wiki-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wiki-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wiki-toc-list {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wiki-toc-list a.is-active {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.wiki-article-body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.wiki-section {
+  scroll-margin-top: var(--space-5);
+  transition: border-color var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out);
+}
+
+.wiki-section.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.wiki-section-heading {
+  font-size: 1.25rem;
+  margin-bottom: var(--space-3);
+}
+
+.wiki-markdown {
+  display: grid;
+  gap: var(--space-3);
+  line-height: 1.75;
+}
+
+.wiki-markdown ul,
+.wiki-markdown ol {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wiki-markdown blockquote {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--warm);
+  background: var(--warm-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.wiki-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.wiki-markdown th,
+.wiki-markdown td {
+  border: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}

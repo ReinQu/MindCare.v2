@@ -1,0 +1,103 @@
+{
+  "articles": [
+    {
+      "slug": "01-emotion-first-aid",
+      "source": "01-emotion-first-aid.md",
+      "summary": "情绪急剧上涌时的降温与着陆练习：呼吸、五感着陆与身体降温禁忌提醒。",
+      "tags": ["情绪急救", "着陆练习", "呼吸"],
+      "related": ["07-my-emergency-plan", "02-thoughts-and-self-criticism"],
+      "scale_links": [
+        { "label": "PHQ-9 抑郁筛查", "to": "/assess/phq9" },
+        { "label": "GAD-7 焦虑筛查", "to": "/assess/gad7" }
+      ]
+    },
+    {
+      "slug": "02-thoughts-and-self-criticism",
+      "source": "02-thoughts-and-self-criticism.md",
+      "summary": "当脑子停不下来、反复自责或担忧时，如何把「念头」和「事实」拉开一点距离。",
+      "tags": ["反刍", "自我否定", "焦虑"],
+      "related": ["01-emotion-first-aid", "03-procrastination-and-motivation"],
+      "scale_links": [
+        { "label": "GAD-7 焦虑筛查", "to": "/assess/gad7" }
+      ]
+    },
+    {
+      "slug": "03-procrastination-and-motivation",
+      "source": "03-procrastination-and-motivation.md",
+      "summary": "不是懒，而是压力过载时的卡顿：用五分钟规则和任务切分迈出最小一步。",
+      "tags": ["拖延", "行为激活", "动力"],
+      "related": ["02-thoughts-and-self-criticism", "10-coping-and-repetition"],
+      "scale_links": [
+        { "label": "PHQ-9 抑郁筛查", "to": "/assess/phq9" },
+        { "label": "压力下的保护方式自查", "to": "/explore/coping" }
+      ]
+    },
+    {
+      "slug": "04-stress-sleep-and-scores",
+      "source": "04-stress-sleep-and-scores.md",
+      "summary": "失眠、躯体紧绷与量表分数该怎么看：分数只是参考信号，不是医学诊断。",
+      "tags": ["睡眠", "压力", "量表解读"],
+      "related": ["01-emotion-first-aid", "08-using-ai-self-help-safely"],
+      "scale_links": [
+        { "label": "PHQ-9 抑郁筛查", "to": "/assess/phq9" },
+        { "label": "GAD-7 焦虑筛查", "to": "/assess/gad7" }
+      ]
+    },
+    {
+      "slug": "05-relationships-and-boundaries",
+      "source": "05-relationships-and-boundaries.md",
+      "summary": "在关系里既不想委屈自己又怕冲突：开口前理清三件事与温和表达边界。",
+      "tags": ["人际边界", "沟通", "关系"],
+      "related": ["09-relationship-patterns", "06-supporting-someone"],
+      "scale_links": [
+        { "label": "关系中的担心与距离感自查", "to": "/explore/attachment" }
+      ]
+    },
+    {
+      "slug": "06-supporting-someone",
+      "source": "06-supporting-someone.md",
+      "summary": "当朋友或家人状态很差时，怎么陪伴、怎么直接询问安全，同时照顾好自己。",
+      "tags": ["陪伴他人", "倾听", "边界"],
+      "related": ["07-my-emergency-plan", "05-relationships-and-boundaries"],
+      "scale_links": []
+    },
+    {
+      "slug": "07-my-emergency-plan",
+      "source": "07-my-emergency-plan.md",
+      "summary": "状态平稳时提前写好的七步安全路线图，含 12356 / 120 / 110 / 12355 热线。",
+      "tags": ["安全计划", "危机资源", "情绪急救"],
+      "related": ["01-emotion-first-aid", "06-supporting-someone"],
+      "scale_links": []
+    },
+    {
+      "slug": "08-using-ai-self-help-safely",
+      "source": "08-using-ai-self-help-safely.md",
+      "summary": "把 AI 用作自助参考时需要守住的四条边界：不替代诊断、不替代真人联结、注意隐私。",
+      "tags": ["AI 边界", "隐私", "自助原则"],
+      "related": ["04-stress-sleep-and-scores", "07-my-emergency-plan"],
+      "scale_links": []
+    },
+    {
+      "slug": "09-relationship-patterns",
+      "source": "09-relationship-patterns.md",
+      "summary": "把关系里的担心和退守看成保护信号而非人格缺陷，练习区分事实与补脑故事。",
+      "tags": ["自我探索", "关系", "保护反应"],
+      "related": ["05-relationships-and-boundaries", "10-coping-and-repetition"],
+      "scale_links": [
+        { "label": "关系中的担心与距离感自查", "to": "/explore/attachment" },
+        { "label": "引导式自由书写", "to": "/explore/reflect" }
+      ]
+    },
+    {
+      "slug": "10-coping-and-repetition",
+      "source": "10-coping-and-repetition.md",
+      "summary": "认识压力下常见的四种保护方式及其代价，温和留意熟悉感并尝试微小新动作。",
+      "tags": ["自我探索", "保护反应", "重复模式"],
+      "related": ["09-relationship-patterns", "03-procrastination-and-motivation"],
+      "scale_links": [
+        { "label": "压力下的保护方式自查", "to": "/explore/coping" },
+        { "label": "引导式自由书写", "to": "/explore/reflect" }
+      ]
+    }
+  ]
+}

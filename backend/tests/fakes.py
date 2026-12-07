@@ -58,6 +58,7 @@ def make_hit(
     title: str = "睡眠与失眠",
     section: str = "改善方法",
     chunk_index: int = 0,
+    section_index: int = 0,
 ) -> SearchHit:
     return SearchHit(
         chunk_id=chunk_id,
@@ -67,6 +68,7 @@ def make_hit(
         title=title,
         section=section,
         chunk_index=chunk_index,
+        section_index=section_index,
     )
 
 

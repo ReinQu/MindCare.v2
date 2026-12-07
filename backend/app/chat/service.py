@@ -129,6 +129,7 @@ def to_citation_list(hits: Sequence[SearchHit]) -> list[CitationOut]:
             section=hit.section,
             source=hit.source,
             score=hit.score,
+            section_index=hit.section_index,
         )
         for index, hit in enumerate(hits, start=1)
     ]

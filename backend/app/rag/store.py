@@ -37,6 +37,7 @@ class SearchHit:
     title: str
     section: str
     chunk_index: int
+    section_index: int = 0
 
 
 def create_chroma_client(path: str):
@@ -160,6 +161,7 @@ class KnowledgeStore:
                     title=str(meta.get("title", "")),
                     section=str(meta.get("section", "")),
                     chunk_index=int(meta.get("chunk_index", 0)),
+                    section_index=int(meta.get("section_index", 0)),
                 )
             )
         hits.sort(key=lambda hit: hit.score, reverse=True)

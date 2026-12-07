@@ -74,6 +74,7 @@ export interface Citation {
   section: string
   source: string
   score: number
+  section_index?: number
 }
 
 export interface ChatResponse {
@@ -309,4 +310,60 @@ export interface ExploreReflection {
 export interface ExploreReflectionList {
   items: ExploreReflection[]
   total: number
+}
+
+export interface KnowledgeHit {
+  chunk_id: string
+  text: string
+  score: number
+  source: string
+  title: string
+  section: string
+  chunk_index: number
+  section_index: number
+}
+
+export interface KnowledgeSearchResult {
+  query: string
+  items: KnowledgeHit[]
+  total: number
+}
+
+export interface WikiScaleLink {
+  label: string
+  to: string
+}
+
+export interface WikiArticleSection {
+  index: number
+  anchor: string
+  title: string
+  markdown: string
+}
+
+export interface WikiArticleSummary {
+  slug: string
+  source: string
+  title: string
+  summary: string
+  tags: string[]
+  section_count: number
+  updated_at: string
+}
+
+export interface WikiArticleList {
+  items: WikiArticleSummary[]
+  total: number
+}
+
+export interface WikiArticleDetail {
+  slug: string
+  source: string
+  title: string
+  summary: string
+  tags: string[]
+  updated_at: string
+  sections: WikiArticleSection[]
+  related: WikiArticleSummary[]
+  scale_links: WikiScaleLink[]
 }
