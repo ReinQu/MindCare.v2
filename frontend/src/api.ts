@@ -10,6 +10,13 @@ import type {
   ChatStreamDone,
   ChatStreamError,
   ChatStreamMeta,
+  ExploreAssessment,
+  ExploreAssessmentList,
+  ExplorePrompt,
+  ExploreReflection,
+  ExploreReflectionList,
+  ExploreScaleDetail,
+  ExploreScaleSummary,
   InterpretResponse,
   LLMSettings,
   LLMSettingsUpdate,
@@ -237,4 +244,61 @@ export function testLlmConnection(payload?: LLMTestRequest): Promise<LLMTestResu
 
 export function listLlmUsage(): Promise<UsageList> {
   return request<UsageList>('/settings/llm/usage')
+}
+
+export function listExploreScales(): Promise<ExploreScaleSummary[]> {
+  return request<ExploreScaleSummary[]>('/explore/scales')
+}
+
+export function getExploreScale(kind: string): Promise<ExploreScaleDetail> {
+  return request<ExploreScaleDetail>(`/explore/scales/${kind}`)
+}
+
+export function createExploreAssessment(
+  kind: string,
+  answers: Record<string, number>,
+): Promise<ExploreAssessment> {
+  return request<ExploreAssessment>('/explore/assessments', {
+    method: 'POST',
+    body: JSON.stringify({ kind, answers }),
+  })
+}
+
+export function listExploreAssessments(
+  kind?: string,
+  limit = 20,
+  offset = 0,
+): Promise<ExploreAssessmentList> {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  if (kind) {
+    params.set('kind', kind)
+  }
+  return request<ExploreAssessmentList>(`/explore/assessments?${params.toString()}`)
+}
+
+export function getExploreAssessment(assessmentId: number): Promise<ExploreAssessment> {
+  return request<ExploreAssessment>(`/explore/assessments/${assessmentId}`)
+}
+
+export function listExplorePrompts(): Promise<ExplorePrompt[]> {
+  return request<ExplorePrompt[]>('/explore/prompts')
+}
+
+export function createExploreReflection(payload: {
+  prompt_id: string
+  text: string
+  assessment_id?: number | null
+}): Promise<ExploreReflection> {
+  return request<ExploreReflection>('/explore/reflections', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function listExploreReflections(limit = 20, offset = 0): Promise<ExploreReflectionList> {
+  return request<ExploreReflectionList>(`/explore/reflections?limit=${limit}&offset=${offset}`)
+}
+
+export function deleteExploreReflection(reflectionId: number): Promise<void> {
+  return request<void>(`/explore/reflections/${reflectionId}`, { method: 'DELETE' })
 }

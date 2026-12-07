@@ -208,3 +208,105 @@ export interface UsageList {
   items: UsageRecord[]
   total: number
 }
+
+export interface ExploreScaleSummary {
+  kind: string
+  name: string
+  subtitle: string
+  version: string
+  question_count: number
+  dimension_count: number
+}
+
+export interface ExploreQuestion {
+  id: string
+  dimension_id: string
+  text: string
+}
+
+export interface ExploreDimensionDef {
+  id: string
+  name: string
+  short_label: string
+  protective_role: string
+  potential_cost: string
+}
+
+export interface ExploreScaleDetail {
+  kind: string
+  name: string
+  subtitle: string
+  version: string
+  description: string
+  options: string[]
+  dimensions: ExploreDimensionDef[]
+  questions: ExploreQuestion[]
+  disclaimer: string
+  unreviewed_notice: string
+}
+
+export interface ExploreDimensionResult {
+  id: string
+  name: string
+  short_label: string
+  average: number
+  level: '低' | '中' | '高'
+  item_count: number
+  protective_role: string
+  potential_cost: string
+  note: string
+}
+
+export interface ExploreAssessment {
+  id: number
+  kind: string
+  scale_name: string
+  version: string
+  dimensions: ExploreDimensionResult[]
+  summary_label: string
+  summary_note: string
+  disclaimer: string
+  unreviewed_notice: string
+  created_at: string
+}
+
+export interface ExploreAssessmentList {
+  items: ExploreAssessment[]
+  total: number
+}
+
+export interface ExplorePrompt {
+  id: string
+  title: string
+  subtitle: string
+  placeholder: string
+}
+
+export interface ExploreReflectionStructured {
+  empathy_ack: string
+  observations: string[]
+  micro_experiment: string
+  open_question: string
+  support_note: string | null
+}
+
+export interface ExploreReflection {
+  id: number
+  prompt_id: string
+  prompt_title: string
+  text: string
+  assessment_id: number | null
+  structured_output: ExploreReflectionStructured
+  citations: Citation[]
+  crisis: boolean
+  resources: CrisisResource[]
+  llm_used: boolean
+  disclaimer: string
+  unreviewed_notice: string
+  created_at: string
+}
+
+export interface ExploreReflectionList {
+  items: ExploreReflection[]
+  total: number
+}

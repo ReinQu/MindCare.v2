@@ -4,11 +4,11 @@ from pathlib import Path
 from app.safety import CRISIS_CHAT_REPLY, CRISIS_CHAT_RESOURCES
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
-ARTICLES = sorted(KNOWLEDGE_DIR.glob("0*.md"))
+ARTICLES = sorted(KNOWLEDGE_DIR.glob("[0-9][0-9]-*.md"))
 
 
-def test_exactly_eight_articles() -> None:
-    assert len(ARTICLES) == 8
+def test_exactly_ten_articles() -> None:
+    assert len(ARTICLES) == 10
 
 
 def test_each_article_has_title_and_disclaimer() -> None:

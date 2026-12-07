@@ -57,3 +57,38 @@ class ChatMessage(Base):
     created_at: Mapped[datetime] = mapped_column(default=_utc_now)
 
     session: Mapped[ChatSession] = relationship(back_populates="messages")
+
+
+class ExploreAssessment(Base):
+    """M11：动力学启发的维度自查结果（独立建表，不与临床筛查 assessments 混用）。"""
+
+    __tablename__ = "explore_assessments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(32), index=True)
+    version: Mapped[str] = mapped_column(String(16))
+    answers: Mapped[dict[str, int]] = mapped_column(JSON)
+    dimensions: Mapped[list[dict]] = mapped_column(JSON)
+    summary_label: Mapped[str] = mapped_column(String(64))
+    summary_note: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=_utc_now)
+
+
+class ExploreReflection(Base):
+    """M11：引导式自由书写与结构化反思记录。"""
+
+    __tablename__ = "explore_reflections"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prompt_id: Mapped[str] = mapped_column(String(32), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    assessment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("explore_assessments.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    structured_output: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    citations: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)
+    crisis: Mapped[bool] = mapped_column(Boolean, default=False)
+    resources: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)
+    llm_used: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(default=_utc_now)

@@ -52,6 +52,8 @@ MindCare 只把 MindMirror 中面向读者、适合自助的内容改编为独�
 | `06-supporting-someone.md` | `references/common-factors.md` 的共情/积极关注/同盟；`references/safety-plan.md` 的求助资源步骤 |
 | `07-my-emergency-plan.md` | `references/safety-plan.md` 的六步安全计划与回顾修订 |
 | `08-using-ai-self-help-safely.md` | MindMirror 发布文的边界段落；`references/session-closure.md` 的防依赖；`references/common-factors.md` 的 AI 身份边界；`DISCLAIMER.md` |
+| `09-relationship-patterns.md` | MindCare v2 原创编辑补充（面向自助的关系担心/距离感科普，未经专业审校） |
+| `10-coping-and-repetition.md` | MindCare v2 原创编辑补充（面向自助的压力保护方式与重复模式科普，未经专业审校） |
 
 ## 重要声明
 

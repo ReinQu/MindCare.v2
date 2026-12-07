@@ -623,3 +623,166 @@
   color: var(--text-muted);
   font-weight: 600;
 }
+
+/* M11 自我探索模块 */
+.explore-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--warm-soft);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.explore-card-title {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-size: 1.2rem;
+}
+
+.explore-section-title {
+  font-size: 1.15rem;
+  margin-bottom: var(--space-3);
+}
+
+.quadrant-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.quadrant-svg {
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.quadrant-label {
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
+.quadrant-axis {
+  font-size: 11px;
+  fill: var(--text);
+  font-weight: 500;
+}
+
+.quadrant-summary {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 200px;
+}
+
+.explore-dim-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.explore-tradeoff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.explore-tradeoff-box {
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.9rem;
+}
+
+.explore-tradeoff-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.prompt-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+}
+
+.prompt-card {
+  text-align: left;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.prompt-card span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.prompt-card.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.explore-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.explore-reflection-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.explore-reflection-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.explore-ml-2 {
+  margin-left: var(--space-2);
+}
+
+.explore-user-quote {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  white-space: pre-wrap;
+}
+
+.explore-structured-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.explore-block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.explore-block h4 {
+  font-size: 0.9rem;
+  color: var(--accent-strong);
+}

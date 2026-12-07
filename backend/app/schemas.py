@@ -234,3 +234,116 @@ class UsageRecordOut(BaseModel):
 class UsageListOut(BaseModel):
     items: list[UsageRecordOut]
     total: int
+
+
+class ExploreScaleSummaryOut(BaseModel):
+    kind: str
+    name: str
+    subtitle: str
+    version: str
+    question_count: int
+    dimension_count: int
+
+
+class ExploreQuestionOut(BaseModel):
+    id: str
+    dimension_id: str
+    text: str
+
+
+class ExploreDimensionDefOut(BaseModel):
+    id: str
+    name: str
+    short_label: str
+    protective_role: str
+    potential_cost: str
+
+
+class ExploreScaleDetailOut(BaseModel):
+    kind: str
+    name: str
+    subtitle: str
+    version: str
+    description: str
+    options: list[str]
+    dimensions: list[ExploreDimensionDefOut]
+    questions: list[ExploreQuestionOut]
+    disclaimer: str
+    unreviewed_notice: str
+
+
+class ExploreAssessmentCreate(BaseModel):
+    kind: str = Field(min_length=1, max_length=32)
+    answers: dict[str, int]
+
+
+class ExploreDimensionResultOut(BaseModel):
+    id: str
+    name: str
+    short_label: str
+    average: float
+    level: Literal["低", "中", "高"]
+    item_count: int
+    protective_role: str
+    potential_cost: str
+    note: str
+
+
+class ExploreAssessmentOut(BaseModel):
+    id: int
+    kind: str
+    scale_name: str
+    version: str
+    dimensions: list[ExploreDimensionResultOut]
+    summary_label: str
+    summary_note: str
+    disclaimer: str
+    unreviewed_notice: str
+    created_at: datetime
+
+
+class ExploreAssessmentListOut(BaseModel):
+    items: list[ExploreAssessmentOut]
+    total: int
+
+
+class ExplorePromptOut(BaseModel):
+    id: str
+    title: str
+    subtitle: str
+    placeholder: str
+
+
+class ExploreReflectionCreate(BaseModel):
+    prompt_id: str = Field(min_length=1, max_length=32)
+    text: str = Field(min_length=1, max_length=2000)
+    assessment_id: int | None = None
+
+
+class ExploreReflectionStructuredOut(BaseModel):
+    empathy_ack: str
+    observations: list[str]
+    micro_experiment: str
+    open_question: str
+    support_note: str | None = None
+
+
+class ExploreReflectionOut(BaseModel):
+    id: int
+    prompt_id: str
+    prompt_title: str
+    text: str
+    assessment_id: int | None = None
+    structured_output: ExploreReflectionStructuredOut
+    citations: list[CitationOut] = Field(default_factory=list)
+    crisis: bool = False
+    resources: list[CrisisResourceOut] = Field(default_factory=list)
+    llm_used: bool = False
+    disclaimer: str
+    unreviewed_notice: str
+    created_at: datetime
+
+
+class ExploreReflectionListOut(BaseModel):
+    items: list[ExploreReflectionOut]
+    total: int

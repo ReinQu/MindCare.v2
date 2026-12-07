@@ -134,14 +134,14 @@ function Home() {
 
             <Card variant="alt" className="scale-card">
               <div>
-                <h3>自我探索（即将上线）</h3>
+                <h3>自我探索</h3>
                 <p className="scale-card-meta">
-                  依恋与应对方式自查 · 引导式自由书写（非诊断）
+                  关系担心/距离感 · 保护方式自查 · 引导式自由书写（非诊断）
                 </p>
               </div>
               <div>
                 <Link className="mc-btn mc-btn--secondary" to="/explore">
-                  了解规划
+                  进入探索
                 </Link>
               </div>
             </Card>
