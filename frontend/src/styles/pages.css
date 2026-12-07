@@ -902,3 +902,32 @@
   padding: var(--space-2) var(--space-3);
   text-align: left;
 }
+
+/* M10 趋势折线图 */
+.trend-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.trend-kpi {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.trend-kpi strong {
+  font-size: 1.3rem;
+}
+
+.trend-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.trend-svg {
+  width: 100%;
+  min-width: 480px;
+  height: auto;
+  display: block;
+}

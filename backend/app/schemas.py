@@ -388,3 +388,43 @@ class ExploreReflectionOut(BaseModel):
 class ExploreReflectionListOut(BaseModel):
     items: list[ExploreReflectionOut]
     total: int
+
+
+class TrendPointOut(BaseModel):
+    id: int
+    created_at: datetime
+    total_score: int
+    max_score: int
+    band_label: str
+    crisis_flag: bool
+
+
+class TrendReferenceLineOut(BaseModel):
+    score: int
+    label: str
+
+
+class TrendSummaryOut(BaseModel):
+    count: int
+    latest_score: int | None
+    previous_score: int | None
+    delta: int | None
+    direction: Literal["improved", "stable", "worsened", "insufficient"]
+
+
+class TrendResponseOut(BaseModel):
+    scale_id: str
+    scale_name: str
+    max_score: int
+    points: list[TrendPointOut]
+    reference_lines: list[TrendReferenceLineOut]
+    summary: TrendSummaryOut
+
+
+class DataClearOut(BaseModel):
+    assessments: int
+    chat_sessions: int
+    chat_messages: int
+    explore_assessments: int
+    explore_reflections: int
+    total_deleted: int

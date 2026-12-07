@@ -10,6 +10,7 @@ import type {
   ChatStreamDone,
   ChatStreamError,
   ChatStreamMeta,
+  DataClearResult,
   ExploreAssessment,
   ExploreAssessmentList,
   ExplorePrompt,
@@ -25,6 +26,7 @@ import type {
   LLMTestResult,
   ScaleDetail,
   ScaleSummary,
+  TrendResponse,
   UsageList,
   WikiArticleDetail,
   WikiArticleList,
@@ -318,4 +320,17 @@ export function getWikiArticle(slug: string): Promise<WikiArticleDetail> {
 export function searchKnowledge(q: string, k = 5): Promise<KnowledgeSearchResult> {
   const params = new URLSearchParams({ q, k: String(k) })
   return request<KnowledgeSearchResult>(`/knowledge/search?${params.toString()}`)
+}
+
+export function getTrend(scaleId: string, limit = 30): Promise<TrendResponse> {
+  const params = new URLSearchParams({ scale_id: scaleId, limit: String(limit) })
+  return request<TrendResponse>(`/insights/trend?${params.toString()}`)
+}
+
+export function exportAllData(): Promise<Record<string, unknown>> {
+  return request<Record<string, unknown>>('/data/export')
+}
+
+export function clearAllData(): Promise<DataClearResult> {
+  return request<DataClearResult>('/data', { method: 'DELETE' })
 }

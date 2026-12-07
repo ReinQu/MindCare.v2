@@ -9,9 +9,11 @@ import ExploreScale from './pages/ExploreScale'
 import History from './pages/History'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import Privacy from './pages/Privacy'
 import Questionnaire from './pages/Questionnaire'
 import Report from './pages/Report'
 import Settings from './pages/Settings'
+import Trend from './pages/Trend'
 import WikiArticle from './pages/WikiArticle'
 import WikiList from './pages/WikiList'
 
@@ -25,6 +27,7 @@ export const routes = [
       { path: 'assess/:scaleId', element: <Questionnaire /> },
       { path: 'report/:id', element: <Report /> },
       { path: 'history', element: <History /> },
+      { path: 'trend', element: <Trend /> },
       { path: 'chat', element: <Chat /> },
       { path: 'chat/:sessionId', element: <Chat /> },
       { path: 'wiki', element: <WikiList /> },
@@ -33,6 +36,7 @@ export const routes = [
       { path: 'explore/reflect', element: <ExploreReflect /> },
       { path: 'explore/result/:id', element: <ExploreResult /> },
       { path: 'explore/:kind', element: <ExploreScale /> },
+      { path: 'privacy', element: <Privacy /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],

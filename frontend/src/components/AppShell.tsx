@@ -32,7 +32,7 @@ function BrandLogo() {
 function NavIcon({
   name,
 }: {
-  name: 'home' | 'chat' | 'wiki' | 'history' | 'explore' | 'settings'
+  name: 'home' | 'chat' | 'wiki' | 'history' | 'trend' | 'explore' | 'privacy' | 'settings'
 }) {
   const props = {
     width: 17,
@@ -74,11 +74,24 @@ function NavIcon({
           <path d="M12 7v5l3 2" />
         </svg>
       )
+    case 'trend':
+      return (
+        <svg {...props}>
+          <polyline points="3 17 9 11 13 15 21 7" />
+          <polyline points="15 7 21 7 21 13" />
+        </svg>
+      )
     case 'explore':
       return (
         <svg {...props}>
           <circle cx="12" cy="12" r="9" />
           <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+        </svg>
+      )
+    case 'privacy':
+      return (
+        <svg {...props}>
+          <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z" />
         </svg>
       )
     case 'settings':
@@ -96,7 +109,9 @@ const NAV_ITEMS = [
   { to: '/chat', label: '问答', end: false, icon: 'chat' as const },
   { to: '/wiki', label: '知识库', end: false, icon: 'wiki' as const },
   { to: '/history', label: '历史', end: false, icon: 'history' as const },
+  { to: '/trend', label: '趋势', end: false, icon: 'trend' as const },
   { to: '/explore', label: '探索', end: false, icon: 'explore' as const },
+  { to: '/privacy', label: '隐私', end: false, icon: 'privacy' as const },
   { to: '/settings', label: '设置', end: false, icon: 'settings' as const },
 ]
 

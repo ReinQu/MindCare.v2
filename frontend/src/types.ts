@@ -367,3 +367,43 @@ export interface WikiArticleDetail {
   related: WikiArticleSummary[]
   scale_links: WikiScaleLink[]
 }
+
+export interface TrendPoint {
+  id: number
+  created_at: string
+  total_score: number
+  max_score: number
+  band_label: string
+  crisis_flag: boolean
+}
+
+export interface TrendReferenceLine {
+  score: number
+  label: string
+}
+
+export interface TrendSummary {
+  count: number
+  latest_score: number | null
+  previous_score: number | null
+  delta: number | null
+  direction: 'improved' | 'stable' | 'worsened' | 'insufficient'
+}
+
+export interface TrendResponse {
+  scale_id: string
+  scale_name: string
+  max_score: number
+  points: TrendPoint[]
+  reference_lines: TrendReferenceLine[]
+  summary: TrendSummary
+}
+
+export interface DataClearResult {
+  assessments: number
+  chat_sessions: number
+  chat_messages: number
+  explore_assessments: number
+  explore_reflections: number
+  total_deleted: number
+}
