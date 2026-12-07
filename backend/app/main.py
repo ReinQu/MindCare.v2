@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  # 导入模型，让 Base.metadata 知道有哪些表
 from app.config import get_settings
 from app.db import Base, engine
-from app.routers import assessments, chat, health, knowledge, scales
+from app.routers import assessments, chat, health, knowledge, scales, settings as settings_router
 
 settings = get_settings()
 
@@ -39,3 +39,4 @@ app.include_router(scales.router)
 app.include_router(assessments.router)
 app.include_router(knowledge.router)
 app.include_router(chat.router)
+app.include_router(settings_router.router)

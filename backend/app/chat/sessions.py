@@ -38,6 +38,50 @@ def get_session(db: Session, session_id: str) -> ChatSession | None:
     return db.get(ChatSession, session_id)
 
 
+def list_sessions(
+    db: Session,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[list[ChatSessionOut], int]:
+    """按最近活跃时间倒序列出会话，用单条聚合查询统计消息数避免 N+1。"""
+    total = db.scalar(select(func.count()).select_from(ChatSession)) or 0
+    statement = (
+        select(ChatSession, func.count(ChatMessage.id).label("message_count"))
+        .outerjoin(ChatMessage, ChatMessage.session_id == ChatSession.id)
+        .group_by(ChatSession.id)
+        .order_by(ChatSession.updated_at.desc(), ChatSession.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    rows = db.execute(statement).all()
+    items = [
+        ChatSessionOut(
+            id=session.id,
+            title=session.title,
+            created_at=session.created_at,
+            updated_at=session.updated_at,
+            message_count=int(message_count or 0),
+        )
+        for session, message_count in rows
+    ]
+    return items, total
+
+
+def rename_session(db: Session, session_id: str, title: str) -> ChatSession | None:
+    session = get_session(db, session_id)
+    if session is None:
+        return None
+    cleaned = title.strip()[:80]
+    if not cleaned:
+        raise ValueError("会话标题不能为空")
+    session.title = cleaned
+    session.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(session)
+    return session
+
+
 def load_history(db: Session, session_id: str, limit: int = 12) -> list[ChatTurn]:
     """取最近 limit 条，再按时间正序返回，保证 prompt 里的对话顺序正确。"""
     statement = (

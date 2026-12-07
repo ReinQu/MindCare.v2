@@ -8,6 +8,7 @@ import NotFound from './pages/NotFound'
 import PlaceholderPage from './pages/PlaceholderPage'
 import Questionnaire from './pages/Questionnaire'
 import Report from './pages/Report'
+import Settings from './pages/Settings'
 
 export const routes = [
   {
@@ -51,19 +52,7 @@ export const routes = [
       },
       {
         path: 'settings',
-        element: (
-          <PlaceholderPage
-            eyebrow="模型与服务商"
-            title="LLM 设置与调用可观测性"
-            description="支持免重启切换 DeepSeek / OpenAI 兼容 / Anthropic / Ollama / Mock。"
-            milestone="M8+"
-            highlights={[
-              'API Key 只写不回传（仅存本机 settings.local.json）',
-              '一键连通性测试与首字延迟（TTFT）测速',
-              '最近 20 次调用耗时与 Token 消耗记录（不含正文）',
-            ]}
-          />
-        ),
+        element: <Settings />,
       },
       { path: '*', element: <NotFound /> },
     ],

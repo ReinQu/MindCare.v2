@@ -1,11 +1,11 @@
-"""问答编排：安全 → 检索 → prompt → LLM → 引用校验。"""
+"""问答编排：安全 → 检索 → prompt → LLM（同步/流式）→ 引用校验。"""
 
 from __future__ import annotations
 
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 
-from app.chat.types import ChatResult, ChatTurn
+from app.chat.types import ChatResult, ChatTurn, PreparedChat
 from app.config import get_settings
 from app.llm.client import LLMClient, get_llm_client
 from app.llm.prompts import (
@@ -27,28 +27,39 @@ class ChatService:
     def __init__(
         self,
         knowledge: KnowledgeService,
-        llm: LLMClient,
+        llm: LLMClient | None = None,
         *,
+        llm_provider: Callable[[], LLMClient] | None = None,
         min_score: float = 0.55,
         temperature: float = 0.3,
     ) -> None:
         self._knowledge = knowledge
         self._llm = llm
+        self._llm_provider = llm_provider or get_llm_client
         self._min_score = min_score
         self._temperature = temperature
 
-    def answer(self, question: str, history: Sequence[ChatTurn]) -> ChatResult:
+    def _resolve_llm(self) -> LLMClient:
+        # 生产环境每次动态取当前客户端以支持 /settings 热切换；测试直接传固定 llm 实例时保持兼容。
+        if self._llm is not None:
+            return self._llm
+        return self._llm_provider()
+
+    def prepare(self, question: str, history: Sequence[ChatTurn]) -> PreparedChat:
+        """执行开流前的所有确定性步骤：空校验 → 危机规则 → RAG 检索 → 拼 Prompt。"""
         text = question.strip()
         if not text:
             raise ValueError("问题不能为空")
 
         # 危机响应必须确定、即时，不能依赖检索是否碰巧命中。
         if detect_crisis(text):
-            return ChatResult(
-                answer=CRISIS_CHAT_REPLY,
+            return PreparedChat(
+                question=text,
+                messages=[],
                 citations=[],
                 crisis=True,
                 grounded=False,
+                fixed_answer=CRISIS_CHAT_REPLY,
             )
 
         hits = self._knowledge.retrieve(text, top_k=TOP_K)
@@ -68,14 +79,45 @@ class ChatService:
             # 资料不够相关时退回通用回答；前端会明确提示“没有知识库依据”。
             messages = build_general_chat_messages(text, history_dicts)
 
-        answer = self._llm.complete(messages, temperature=self._temperature)
-        answer = clean_answer(sanitize_citation_markers(answer, len(relevant)))
-        return ChatResult(
-            answer=answer,
+        return PreparedChat(
+            question=text,
+            messages=messages,
             citations=relevant,
             crisis=False,
             grounded=bool(relevant),
         )
+
+    @staticmethod
+    def finalize_answer(raw_answer: str, prepared: PreparedChat) -> str:
+        if prepared.crisis and prepared.fixed_answer is not None:
+            return prepared.fixed_answer
+        return clean_answer(sanitize_citation_markers(raw_answer, len(prepared.citations)))
+
+    def answer(self, question: str, history: Sequence[ChatTurn]) -> ChatResult:
+        prepared = self.prepare(question, history)
+        if prepared.crisis and prepared.fixed_answer is not None:
+            return ChatResult(
+                answer=prepared.fixed_answer,
+                citations=[],
+                crisis=True,
+                grounded=False,
+            )
+
+        raw = self._resolve_llm().complete(prepared.messages, temperature=self._temperature)
+        cleaned = self.finalize_answer(raw, prepared)
+        return ChatResult(
+            answer=cleaned,
+            citations=prepared.citations,
+            crisis=False,
+            grounded=prepared.grounded,
+        )
+
+    def stream_tokens(self, prepared: PreparedChat) -> Iterator[str]:
+        """基于 prepare() 结果产出流式文本分片；危机命中时不调用 LLM。"""
+        if prepared.crisis and prepared.fixed_answer is not None:
+            yield prepared.fixed_answer
+            return
+        yield from self._resolve_llm().stream(prepared.messages, temperature=self._temperature)
 
 
 def to_citation_list(hits: Sequence[SearchHit]) -> list[CitationOut]:
@@ -103,7 +145,7 @@ def get_chat_service() -> ChatService:
             if _service is None:
                 _service = ChatService(
                     get_knowledge_service(),
-                    get_llm_client(),
+                    llm_provider=get_llm_client,
                     min_score=get_settings().chat_min_score,
                 )
     return _service

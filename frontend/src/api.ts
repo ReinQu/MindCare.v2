@@ -5,10 +5,21 @@ import type {
   ChatResponse,
   ChatSession,
   ChatSessionDetail,
+  ChatSessionList,
+  ChatStreamDelta,
+  ChatStreamDone,
+  ChatStreamError,
+  ChatStreamMeta,
   InterpretResponse,
+  LLMSettings,
+  LLMSettingsUpdate,
+  LLMTestRequest,
+  LLMTestResult,
   ScaleDetail,
   ScaleSummary,
+  UsageList,
 } from './types'
+import { extractSseEvents } from './utils/sse'
 
 const API_BASE = '/api'
 
@@ -22,6 +33,19 @@ export class ApiError extends Error {
   }
 }
 
+async function parseErrorMessage(response: Response): Promise<string> {
+  let message = `请求失败（${response.status}）`
+  try {
+    const body = (await response.json()) as { detail?: unknown }
+    if (typeof body.detail === 'string') {
+      message = body.detail
+    }
+  } catch {
+    // 响应不是 JSON 时保留默认提示
+  }
+  return message
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -29,16 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
 
   if (!response.ok) {
-    let message = `请求失败（${response.status}）`
-    try {
-      const body = (await response.json()) as { detail?: unknown }
-      if (typeof body.detail === 'string') {
-        message = body.detail
-      }
-    } catch {
-      // 响应不是 JSON 时保留默认提示
-    }
-    throw new ApiError(response.status, message)
+    throw new ApiError(response.status, await parseErrorMessage(response))
   }
 
   if (response.status === 204) {
@@ -84,15 +99,112 @@ export function sendChat(
   })
 }
 
-export function createChatSession(): Promise<ChatSession> {
+export interface StreamChatHandlers {
+  onMeta?: (meta: ChatStreamMeta) => void
+  onDelta?: (delta: ChatStreamDelta) => void
+  onDone?: (done: ChatStreamDone) => void
+  onError?: (err: ChatStreamError) => void
+}
+
+export async function streamChat(
+  params: {
+    question: string
+    history: ChatMessage[]
+    sessionId?: string | null
+  },
+  handlers: StreamChatHandlers,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(`${API_BASE}/chat/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    },
+    body: JSON.stringify({
+      question: params.question,
+      history: params.history,
+      session_id: params.sessionId ?? null,
+    }),
+    signal,
+  })
+
+  if (!response.ok) {
+    throw new ApiError(response.status, await parseErrorMessage(response))
+  }
+
+  if (!response.body) {
+    throw new Error('浏览器不支持流式响应读取')
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let buffer = ''
+
+  const dispatch = (event: string, rawData: string) => {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(rawData)
+    } catch {
+      return
+    }
+    if (event === 'meta') {
+      handlers.onMeta?.(parsed as ChatStreamMeta)
+    } else if (event === 'delta') {
+      handlers.onDelta?.(parsed as ChatStreamDelta)
+    } else if (event === 'done') {
+      handlers.onDone?.(parsed as ChatStreamDone)
+    } else if (event === 'error') {
+      handlers.onError?.(parsed as ChatStreamError)
+    }
+  }
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) {
+        break
+      }
+      buffer += decoder.decode(value, { stream: true })
+      const { events, remainder } = extractSseEvents(buffer)
+      buffer = remainder
+      for (const item of events) {
+        dispatch(item.event, item.data)
+      }
+    }
+
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      const { events } = extractSseEvents(`${buffer}\n\n`)
+      for (const item of events) {
+        dispatch(item.event, item.data)
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+export function listChatSessions(limit = 50, offset = 0): Promise<ChatSessionList> {
+  return request<ChatSessionList>(`/chat/sessions?limit=${limit}&offset=${offset}`)
+}
+
+export function createChatSession(title?: string): Promise<ChatSession> {
   return request<ChatSession>('/chat/sessions', {
     method: 'POST',
-    body: JSON.stringify({}),
+    body: JSON.stringify(title ? { title } : {}),
   })
 }
 
 export function getChatSession(sessionId: string): Promise<ChatSessionDetail> {
   return request<ChatSessionDetail>(`/chat/sessions/${sessionId}`)
+}
+
+export function renameChatSession(sessionId: string, title: string): Promise<ChatSession> {
+  return request<ChatSession>(`/chat/sessions/${sessionId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ title }),
+  })
 }
 
 export function deleteChatSession(sessionId: string): Promise<void> {
@@ -103,4 +215,26 @@ export function interpretAssessment(assessmentId: number): Promise<InterpretResp
   return request<InterpretResponse>(`/assessments/${assessmentId}/interpret`, {
     method: 'POST',
   })
+}
+
+export function getLlmSettings(): Promise<LLMSettings> {
+  return request<LLMSettings>('/settings/llm')
+}
+
+export function updateLlmSettings(payload: LLMSettingsUpdate): Promise<LLMSettings> {
+  return request<LLMSettings>('/settings/llm', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function testLlmConnection(payload?: LLMTestRequest): Promise<LLMTestResult> {
+  return request<LLMTestResult>('/settings/llm/test', {
+    method: 'POST',
+    body: JSON.stringify(payload ?? {}),
+  })
+}
+
+export function listLlmUsage(): Promise<UsageList> {
+  return request<UsageList>('/settings/llm/usage')
 }

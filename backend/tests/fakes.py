@@ -84,6 +84,16 @@ class FakeLLMClient:
         self.calls.append(messages)
         return self.reply
 
+    def stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.3,
+    ):
+        self.calls.append(messages)
+        for idx in range(0, len(self.reply), 6):
+            yield self.reply[idx : idx + 6]
+
 
 class FailingLLMClient:
     def complete(
@@ -93,6 +103,15 @@ class FailingLLMClient:
         temperature: float = 0.3,
     ) -> str:
         raise LLMError("测试用：模型调用失败")
+
+    def stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.3,
+    ):
+        raise LLMError("测试用：模型调用失败")
+        yield  # pragma: no cover
 
 
 class FakeKnowledgeService:

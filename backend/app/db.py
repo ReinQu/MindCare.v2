@@ -17,6 +17,11 @@ class Base(DeclarativeBase):
     pass
 
 
+def get_session_factory() -> sessionmaker[Session]:
+    """返回 SQLAlchemy 会话工厂，供流式接口按需开短事务，并允许测试用 tmp_path 覆盖。"""
+    return SessionLocal
+
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
