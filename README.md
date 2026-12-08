@@ -30,13 +30,15 @@ docker compose up --build -d
 
 ## 界面预览（Screenshots）
 
-> 截图占位：将对应截图放入 `assets/screenshots/` 目录并推送即可自动展示。
-
 | 首页与量表入口 | 多会话流式问答与引用回链 |
 | :---: | :---: |
 | ![首页预览](assets/screenshots/home.png) | ![流式问答预览](assets/screenshots/chat.png) |
-| **量表测评趋势与双模式分析** | **自我探索与可视化** |
-| ![趋势分析预览](assets/screenshots/trend.png) | ![自我探索预览](assets/screenshots/explore.png) |
+| **量表测评趋势与双模式分析** | **知识库阅读与语义搜索** |
+| ![趋势分析预览](assets/screenshots/trend.png) | ![知识库预览](assets/screenshots/wiki.png) |
+
+**引导式自由书写与结构化反思**
+
+![自由书写预览](assets/screenshots/write.png)
 
 ---
 
