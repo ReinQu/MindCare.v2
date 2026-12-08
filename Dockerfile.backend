@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim
+
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG HF_ENDPOINT=https://hf-mirror.com
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    FASTEMBED_CACHE_PATH=/models/fastembed \
+    HF_ENDPOINT=${HF_ENDPOINT} \
+    DATABASE_URL=sqlite:////data/mindcare.db \
+    CHROMA_DIR=/data/chroma_data \
+    SETTINGS_LOCAL_PATH=/data/settings.local.json \
+    LLM_PROVIDER=mock
+
+WORKDIR /app
+
+# 先单独安装依赖，充分利用 Docker 层缓存（改业务代码不重装依赖）
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --index-url "${PIP_INDEX_URL}" -r requirements.txt
+
+# 构建期预下载中文嵌入模型，避免容器首次启动时卡在拉取模型
+RUN mkdir -p /models/fastembed && \
+    python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-zh-v1.5', cache_dir='/models/fastembed')"
+
+# 拷贝业务代码、知识库与启动脚本
+COPY backend/app ./app
+COPY backend/knowledge ./knowledge
+COPY backend/scripts ./scripts
+COPY backend/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+# 清理可能存在的 Windows CRLF 换行，并切换到非 root 用户运行
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && \
+    chmod +x /usr/local/bin/docker-entrypoint.sh && \
+    addgroup --system mindcare && \
+    adduser --system --ingroup mindcare mindcare && \
+    mkdir -p /data /data/chroma_data && \
+    chown -R mindcare:mindcare /app /data /models
+
+USER mindcare
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

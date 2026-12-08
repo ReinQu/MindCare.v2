@@ -1,0 +1,38 @@
+# Git 与项目文档（构建镜像不需要）
+.git
+.gitignore
+.github
+docs
+README.md
+
+# 编辑器与系统杂项
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python 缓存、虚拟环境与测试产物
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.venv
+**/venv
+backend/evals
+
+# 前端依赖与本地构建产物（容器内会重新 npm ci && npm run build）
+frontend/node_modules
+frontend/dist
+
+# 严禁进入镜像的敏感配置与本地运行数据
+**/.env
+**/.env.*
+!**/.env.example
+**/settings.local.json
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/chroma_data

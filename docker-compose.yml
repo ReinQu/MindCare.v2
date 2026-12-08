@@ -1,0 +1,50 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+    container_name: mindcare-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////data/mindcare.db
+      CHROMA_DIR: /data/chroma_data
+      SETTINGS_LOCAL_PATH: /data/settings.local.json
+      FASTEMBED_CACHE_PATH: /models/fastembed
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      CORS_ORIGINS: http://127.0.0.1:8080,http://localhost:8080
+    volumes:
+      - mindcare_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: mindcare-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # 仅绑定本机回环地址，遵守本地优先隐私红线
+      - "127.0.0.1:8080:80"
+
+volumes:
+  mindcare_data:
