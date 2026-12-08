@@ -62,6 +62,10 @@ function formatSessionTitle(session: ChatSession): string {
   return session.title?.trim() || '新对话'
 }
 
+function stripInlineCitationMarkers(text: string): string {
+  return text.replace(/\[\d+\]/g, '')
+}
+
 function Chat() {
   const { sessionId: routeSessionId } = useParams<{ sessionId?: string }>()
   const navigate = useNavigate()
@@ -559,7 +563,8 @@ function Chat() {
                     </p>
                   )}
                   <p className="chat-answer">
-                    {message.content || (message.streaming ? '正在组织回答…' : '')}
+                    {stripInlineCitationMarkers(message.content) ||
+                      (message.streaming ? '正在组织回答…' : '')}
                     {message.streaming && (
                       <span className="chat-cursor" aria-hidden="true" />
                     )}
@@ -573,6 +578,12 @@ function Chat() {
                   <CitationList citations={message.citations ?? []} />
                 </div>
               ),
+            )}
+
+            {messages.some((m) => m.role === 'assistant' && !m.crisis) && (
+              <p className="chat-answer-footnote">
+                本回答是自助参考，不构成医学诊断，也不能替代专业评估或治疗。
+              </p>
             )}
           </div>
 
@@ -596,7 +607,9 @@ function Chat() {
               className="chat-textarea"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="说说你现在最困扰的事…"
+              placeholder={
+                messages.length > 0 ? '继续你的想法...' : '说说你现在最困扰的事…'
+              }
               rows={3}
               maxLength={2000}
               disabled={streaming || restoring}
@@ -613,10 +626,6 @@ function Chat() {
               )}
             </div>
           </form>
-
-          <p className="hint-text">
-            本回答是自助参考，不构成医学诊断，也不能替代专业评估或治疗。
-          </p>
         </div>
       </div>
     </section>

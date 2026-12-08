@@ -83,7 +83,8 @@ def test_out_of_range_citation_is_removed() -> None:
     result = service.answer("睡不着", [])
 
     assert "[9]" not in result.answer
-    assert "[1]" in result.answer
+    assert "[1]" not in result.answer
+    assert len(result.citations) == 1
 
 
 def test_markdown_markers_are_removed() -> None:

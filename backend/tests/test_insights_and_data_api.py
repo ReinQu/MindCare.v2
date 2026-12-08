@@ -6,7 +6,9 @@ from sqlalchemy.orm import sessionmaker
 from app.chat.service import ChatService, get_chat_service
 from app.db import Base, get_db
 from app.explore.reflect import ExploreReflectionService, get_explore_reflection_service
+from app.llm.client import get_llm_client
 from app.main import app
+from app.rag.service import get_knowledge_service
 from app.routers.settings import get_local_config_path
 
 from tests.fakes import FakeKnowledgeService, FakeLLMClient, make_hit
@@ -38,6 +40,8 @@ def m10_env(tmp_path, monkeypatch):
     app.dependency_overrides[get_explore_reflection_service] = (
         lambda: ExploreReflectionService(knowledge, llm)
     )
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_llm_client] = lambda: llm
     app.dependency_overrides[get_local_config_path] = lambda: local_cfg
 
     client = TestClient(app)
@@ -152,3 +156,60 @@ def test_export_and_clear_all_data_preserves_local_settings(m10_env) -> None:
     assert after["explore_reflections"] == []
     assert local_cfg.exists()
     assert client.get("/api/settings/llm").json()["has_api_key"] is True
+
+
+def test_trend_analysis_rules_and_ai_endpoint(m10_env) -> None:
+    client, _ = m10_env
+
+    # 少于 2 条时 analysis 为 None，AI 分析返回 400
+    assert client.get("/api/insights/trend?scale_id=phq9").json()["analysis"] is None
+    assert client.post("/api/insights/trend/ai-analysis", json={"scale_id": "phq9"}).status_code == 400
+
+    # 第 1 次：13 分且第 9 题 > 0（含危机红点）
+    first = {f"q{i}": 1 for i in range(1, 10)}
+    first["q1"] = 3
+    first["q2"] = 3
+    client.post("/api/assessments", json={"scale_id": "phq9", "answers": first})
+
+    # 第 2 次：3 分且无危机（明显改善并回到低负荷）
+    second = {f"q{i}": 0 for i in range(1, 10)}
+    second["q1"] = 1
+    second["q2"] = 1
+    second["q3"] = 1
+    client.post("/api/assessments", json={"scale_id": "phq9", "answers": second})
+
+    trend = client.get("/api/insights/trend?scale_id=phq9").json()
+    analysis = trend["analysis"]
+    assert analysis is not None
+    assert analysis["level"] == "calm"
+    assert "低负荷" in analysis["headline"]
+    assert len(analysis["suggestions"]) >= 2
+    assert analysis["crisis_reminder"] is not None
+    assert "12356" in analysis["crisis_reminder"]
+
+    # 正常走势下按需调用 AI 深度分析，清洗正文 [1] 且保留参考资料
+    llm_mock = FakeLLMClient("**整体明显回落**[1]，继续保持规律作息。")
+    app.dependency_overrides[get_llm_client] = lambda: llm_mock
+    ai_resp = client.post("/api/insights/trend/ai-analysis", json={"scale_id": "phq9"})
+    assert ai_resp.status_code == 200
+    ai_body = ai_resp.json()
+    assert ai_body["llm_used"] is True
+    assert ai_body["crisis"] is False
+    assert "**" not in ai_body["analysis"]
+    assert "[1]" not in ai_body["analysis"]
+    assert len(ai_body["citations"]) == 1
+    assert len(llm_mock.calls) == 1
+
+    # 第 3 次：最近一次触发危机红点 -> 规则分析为 priority，AI 接口阻断不调 LLM
+    crisis_ans = {f"q{i}": 1 for i in range(1, 10)}
+    client.post("/api/assessments", json={"scale_id": "phq9", "answers": crisis_ans})
+    crisis_trend = client.get("/api/insights/trend?scale_id=phq9").json()
+    assert crisis_trend["analysis"]["level"] == "priority"
+
+    llm_should_not_call = FakeLLMClient("不该被调用")
+    app.dependency_overrides[get_llm_client] = lambda: llm_should_not_call
+    crisis_ai = client.post("/api/insights/trend/ai-analysis", json={"scale_id": "phq9"}).json()
+    assert crisis_ai["crisis"] is True
+    assert crisis_ai["llm_used"] is False
+    assert "12356" in crisis_ai["analysis"]
+    assert len(llm_should_not_call.calls) == 0

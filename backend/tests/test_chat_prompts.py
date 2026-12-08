@@ -5,6 +5,7 @@ from app.llm.prompts import (
     cited_indices,
     clean_answer,
     sanitize_citation_markers,
+    strip_citation_markers,
 )
 from app.schemas import ReportOut
 
@@ -81,6 +82,11 @@ def test_general_prompt_has_no_context_and_no_citation_markers() -> None:
 def test_sanitize_removes_out_of_range_markers() -> None:
     assert sanitize_citation_markers("看 [1] 和 [9]", 2) == "看 [1] 和 "
     assert cited_indices("看 [2] [1] [9] [1]", 2) == [1, 2]
+
+
+def test_strip_citation_markers_keeps_numbered_lists() -> None:
+    raw = "1. 先深呼吸[1]。\n2. 缓一缓再聊[2][12]。"
+    assert strip_citation_markers(raw) == "1. 先深呼吸。\n2. 缓一缓再聊。"
 
 
 def test_clean_answer_removes_markdown_markers() -> None:

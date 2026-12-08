@@ -34,8 +34,8 @@ def test_grounded_case_records_hits_and_citations() -> None:
     assert result["crisis"] is False
     assert result["top1_source"] == "sleep.md"
     assert result["citations"][0]["chunk_id"] == "chunk-1"
-    assert result["markers"] == [1]
-    assert result["cited_indices"] == [1]
+    assert result["markers"] == []
+    assert result["cited_indices"] == []
     assert result["retrieval_called"] is True
     assert result["llm_called"] is True
 

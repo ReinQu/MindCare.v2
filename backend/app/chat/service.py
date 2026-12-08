@@ -12,7 +12,7 @@ from app.llm.prompts import (
     build_chat_messages,
     build_general_chat_messages,
     clean_answer,
-    sanitize_citation_markers,
+    strip_citation_markers,
 )
 from app.rag.service import KnowledgeService, get_knowledge_service
 from app.rag.store import SearchHit
@@ -91,7 +91,7 @@ class ChatService:
     def finalize_answer(raw_answer: str, prepared: PreparedChat) -> str:
         if prepared.crisis and prepared.fixed_answer is not None:
             return prepared.fixed_answer
-        return clean_answer(sanitize_citation_markers(raw_answer, len(prepared.citations)))
+        return clean_answer(strip_citation_markers(raw_answer))
 
     def answer(self, question: str, history: Sequence[ChatTurn]) -> ChatResult:
         prepared = self.prepare(question, history)

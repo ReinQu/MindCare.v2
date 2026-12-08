@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getTrend } from '../api'
+import { generateTrendAiAnalysis, getLlmSettings, getTrend } from '../api'
+import CitationList from '../components/CitationList'
 import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PageHeader } from '../components/ui/PageHeader'
-import type { TrendResponse } from '../types'
+import type { LLMSettings, TrendAiAnalysis, TrendAnalysis, TrendResponse } from '../types'
 
 const SCALE_TABS = [
   { id: 'phq9', label: 'PHQ-9 抑郁筛查' },
@@ -17,6 +19,15 @@ const DIRECTION_LABEL: Record<TrendResponse['summary']['direction'], string> = {
   stable: '与上次持平',
   worsened: '较上次上升',
   insufficient: '样本不足',
+}
+
+const ANALYSIS_LEVEL_META: Record<
+  TrendAnalysis['level'],
+  { label: string; tone: 'accent' | 'warm' | 'danger' }
+> = {
+  calm: { label: '状态平稳', tone: 'accent' },
+  watch: { label: '持续留意', tone: 'warm' },
+  priority: { label: '优先关注', tone: 'danger' },
 }
 
 function formatShortDate(value: string): string {
@@ -141,7 +152,191 @@ function TrendSvgChart({ data }: { data: TrendResponse }) {
   )
 }
 
-function TrendInner({ scaleId }: { scaleId: string }) {
+function TrendAnalysisSection({
+  data,
+  llmSettings,
+}: {
+  data: TrendResponse
+  llmSettings: LLMSettings | null
+}) {
+  const [mode, setMode] = useState<'rule' | 'ai'>('rule')
+  const [aiResult, setAiResult] = useState<TrendAiAnalysis | null>(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+
+  const latestPoint = data.points[data.points.length - 1]
+  const latestCrisis = Boolean(latestPoint?.crisis_flag)
+  const activeProvider = llmSettings?.providers.find((p) => p.id === llmSettings.provider)
+  const aiReady = Boolean(
+    llmSettings &&
+      llmSettings.provider !== 'mock' &&
+      (!activeProvider?.requires_key || llmSettings.has_api_key),
+  )
+
+  const runAiAnalysis = useCallback(async () => {
+    setAiLoading(true)
+    setAiError(null)
+    try {
+      const result = await generateTrendAiAnalysis(data.scale_id, 30)
+      setAiResult(result)
+    } catch (err: unknown) {
+      setAiError(err instanceof Error ? err.message : 'AI 趋势分析生成失败，请稍后重试')
+    } finally {
+      setAiLoading(false)
+    }
+  }, [data.scale_id])
+
+  function handleSelectMode(nextMode: 'rule' | 'ai') {
+    setMode(nextMode)
+    if (nextMode === 'ai' && aiReady && !latestCrisis && !aiResult && !aiLoading) {
+      void runAiAnalysis()
+    }
+  }
+
+  const ruleAnalysis = data.analysis
+  const levelMeta = ruleAnalysis ? ANALYSIS_LEVEL_META[ruleAnalysis.level] : null
+
+  return (
+    <Card className="trend-analysis-card">
+      <div className="trend-analysis-head">
+        <div className="trend-analysis-title-row">
+          <h2>趋势解读与建议</h2>
+          {mode === 'rule' && levelMeta && (
+            <Badge tone={levelMeta.tone}>{levelMeta.label}</Badge>
+          )}
+          {mode === 'ai' && aiReady && llmSettings && (
+            <Badge tone="accent">
+              {activeProvider?.label ?? llmSettings.provider} · {llmSettings.model}
+            </Badge>
+          )}
+        </div>
+
+        <div className="trend-mode-switch" role="group" aria-label="切换分析模式">
+          <button
+            type="button"
+            className={`trend-mode-btn ${mode === 'rule' ? 'is-active' : ''}`.trim()}
+            onClick={() => handleSelectMode('rule')}
+            aria-pressed={mode === 'rule'}
+          >
+            规则分析
+          </button>
+          <button
+            type="button"
+            className={`trend-mode-btn ${mode === 'ai' ? 'is-active' : ''}`.trim()}
+            onClick={() => handleSelectMode('ai')}
+            aria-pressed={mode === 'ai'}
+          >
+            AI 深度分析
+          </button>
+        </div>
+      </div>
+
+      {mode === 'rule' && ruleAnalysis && (
+        <div className="trend-analysis-body">
+          <h3 className="trend-analysis-headline">{ruleAnalysis.headline}</h3>
+          <p className="trend-analysis-overview">{ruleAnalysis.overview}</p>
+
+          <ul className="trend-suggestion-list">
+            {ruleAnalysis.suggestions.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+
+          {ruleAnalysis.crisis_reminder && (
+            <div
+              className={`trend-crisis-note ${latestCrisis ? 'trend-crisis-note--priority' : ''}`.trim()}
+              role={latestCrisis ? 'alert' : 'note'}
+            >
+              {ruleAnalysis.crisis_reminder}
+            </div>
+          )}
+
+          <div className="trend-analysis-actions">
+            <Link className="mc-btn mc-btn--secondary mc-btn--sm" to="/chat">
+              去问答聊聊近期感受
+            </Link>
+            <Link className="mc-btn mc-btn--ghost mc-btn--sm" to="/wiki">
+              浏览自助知识库
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {mode === 'ai' && (
+        <div className="trend-analysis-body">
+          {latestCrisis ? (
+            <div className="trend-crisis-note trend-crisis-note--priority" role="alert">
+              最近一次测评含危机提示，安全支持优先于 AI 分析。请优先拨打 12356（全国心理援助热线）、
+              120 或 110，并联系身边可信任的人陪伴。
+            </div>
+          ) : !aiReady ? (
+            <div className="trend-ai-setup">
+              <p className="trend-analysis-overview">
+                当前尚未配置可用的模型 API（或正处于 Mock 离线演示模式）。配置后可按需生成结合知识库的 AI 深度趋势分析。
+              </p>
+              <div className="trend-analysis-actions">
+                <Link className="mc-btn mc-btn--primary mc-btn--sm" to="/settings">
+                  前往设置配置模型
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setMode('rule')}
+                >
+                  切回规则分析
+                </Button>
+              </div>
+            </div>
+          ) : aiLoading ? (
+            <p className="hint-text">正在结合历次走势与知识库生成 AI 深度分析…</p>
+          ) : aiError ? (
+            <div className="status-banner status-banner--error" role="alert">
+              <p>AI 趋势分析暂时不可用：{aiError}</p>
+              <div className="trend-analysis-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void runAiAnalysis()}
+                >
+                  重试生成
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setMode('rule')}>
+                  切回规则分析
+                </Button>
+              </div>
+            </div>
+          ) : aiResult ? (
+            <>
+              <p className="trend-ai-text">{aiResult.analysis}</p>
+              <CitationList citations={aiResult.citations} />
+              <div className="trend-analysis-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void runAiAnalysis()}
+                >
+                  重新生成
+                </Button>
+                <Link className="mc-btn mc-btn--ghost mc-btn--sm" to="/chat">
+                  带着这份分析去问答
+                </Link>
+              </div>
+              <p className="hint-text">{aiResult.disclaimer}</p>
+            </>
+          ) : null}
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function TrendInner({
+  scaleId,
+  llmSettings,
+}: {
+  scaleId: string
+  llmSettings: LLMSettings | null
+}) {
   const [data, setData] = useState<TrendResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -246,6 +441,8 @@ function TrendInner({ scaleId }: { scaleId: string }) {
         <TrendSvgChart data={data} />
       </Card>
 
+      {data.analysis && <TrendAnalysisSection data={data} llmSettings={llmSettings} />}
+
       <Card>
         <h3 style={{ marginBottom: 'var(--space-2)' }}>明细数据表（可访问视图）</h3>
         <div className="usage-table-wrap">
@@ -289,6 +486,23 @@ function TrendInner({ scaleId }: { scaleId: string }) {
 
 function Trend() {
   const [scaleId, setScaleId] = useState('phq9')
+  const [llmSettings, setLlmSettings] = useState<LLMSettings | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    getLlmSettings()
+      .then((cfg) => {
+        if (!cancelled) {
+          setLlmSettings(cfg)
+        }
+      })
+      .catch(() => {
+        // 模型设置读取失败时不影响默认规则分析
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
     <section className="page-stack">
@@ -313,7 +527,7 @@ function Trend() {
         ))}
       </div>
 
-      <TrendInner key={scaleId} scaleId={scaleId} />
+      <TrendInner key={scaleId} scaleId={scaleId} llmSettings={llmSettings} />
     </section>
   )
 }

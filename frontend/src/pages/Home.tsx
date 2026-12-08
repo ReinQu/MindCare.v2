@@ -95,16 +95,24 @@ function Home() {
         <>
           {recent && (
             <Card variant="alt" className="recent-card">
-              <div>
-                <p className="hint-text">最近一次测评 · {formatDate(recent.created_at)}</p>
-                <h3>
-                  {recent.scale_name}：{recent.total_score} / {recent.max_score} 分
-                </h3>
-                <div className="scale-card-meta">
-                  <Badge tone={recent.crisis_flag ? 'danger' : 'accent'}>
-                    {recent.band_label}
-                  </Badge>
-                  {recent.crisis_flag && <Badge tone="danger">含危机提示</Badge>}
+              <div className="recent-card-main">
+                <p className="home-cell-index">
+                  RECENT · {formatDate(recent.created_at)}
+                </p>
+                <div className="recent-card-score-row">
+                  <span className="recent-card-score">
+                    {recent.total_score}
+                    <span className="recent-card-score-max"> / {recent.max_score}</span>
+                  </span>
+                  <div className="recent-card-info">
+                    <h3>{recent.scale_name}</h3>
+                    <div className="scale-card-meta">
+                      <Badge tone={recent.crisis_flag ? 'danger' : 'accent'}>
+                        {recent.band_label}
+                      </Badge>
+                      {recent.crisis_flag && <Badge tone="danger">含危机提示</Badge>}
+                    </div>
+                  </div>
                 </div>
               </div>
               <Link className="mc-btn mc-btn--secondary" to={`/report/${recent.id}`}>
@@ -114,37 +122,43 @@ function Home() {
           )}
 
           <div className="home-grid">
-            {scales.map((scale) => (
-              <Card key={scale.id} className="scale-card">
-                <div>
-                  <h3>{scale.name}</h3>
+            {scales.map((scale, idx) => (
+              <section key={scale.id} className="home-bento-cell scale-card">
+                <div className="home-cell-body">
+                  <p className="home-cell-index">
+                    {String(idx + 1).padStart(2, '0')} · {scale.id.toUpperCase()}
+                  </p>
+                  <h2 className="home-cell-title">{scale.name}</h2>
                   <p className="scale-card-meta">
                     <span>{scale.question_count} 道题</span>
                     <span>·</span>
                     <span>满分 {scale.max_score}</span>
                   </p>
                 </div>
-                <div>
+                <div className="home-cell-action">
                   <Link className="mc-btn mc-btn--primary" to={`/assess/${scale.id}`}>
                     开始测评
                   </Link>
                 </div>
-              </Card>
+              </section>
             ))}
 
-            <Card variant="alt" className="scale-card">
-              <div>
-                <h3>自我探索</h3>
+            <section className="home-bento-cell home-bento-cell--alt scale-card">
+              <div className="home-cell-body">
+                <p className="home-cell-index">
+                  {String(scales.length + 1).padStart(2, '0')} · EXPLORE
+                </p>
+                <h2 className="home-cell-title">自我探索</h2>
                 <p className="scale-card-meta">
-                  关系担心/距离感 · 保护方式自查 · 引导式自由书写（非诊断）
+                  关系担心与距离感 · 保护方式自查 · 引导式自由书写（非诊断）
                 </p>
               </div>
-              <div>
+              <div className="home-cell-action">
                 <Link className="mc-btn mc-btn--secondary" to="/explore">
                   进入探索
                 </Link>
               </div>
-            </Card>
+            </section>
           </div>
         </>
       )}

@@ -109,7 +109,7 @@ def test_stream_chat_success_cleans_and_persists(stream_env) -> None:
     assert done_data["persisted"] is True
     assert "**" not in done_data["answer"]
     assert "[9]" not in done_data["answer"]
-    assert "[1]" in done_data["answer"]
+    assert "[1]" not in done_data["answer"]
 
     detail = client.get(f"/api/chat/sessions/{session_id}").json()
     assert detail["message_count"] == 2

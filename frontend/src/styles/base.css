@@ -10,6 +10,7 @@ html {
   line-height: 1.6;
   background: var(--bg);
   color: var(--text);
+  font-variant-numeric: tabular-nums;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -43,14 +44,21 @@ p {
 h1,
 h2 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.18;
 }
 
 h3 {
   font-weight: 600;
   letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
 }
 
 a {

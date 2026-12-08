@@ -390,6 +390,14 @@ export interface TrendSummary {
   direction: 'improved' | 'stable' | 'worsened' | 'insufficient'
 }
 
+export interface TrendAnalysis {
+  level: 'calm' | 'watch' | 'priority'
+  headline: string
+  overview: string
+  suggestions: string[]
+  crisis_reminder: string | null
+}
+
 export interface TrendResponse {
   scale_id: string
   scale_name: string
@@ -397,6 +405,17 @@ export interface TrendResponse {
   points: TrendPoint[]
   reference_lines: TrendReferenceLine[]
   summary: TrendSummary
+  analysis?: TrendAnalysis | null
+}
+
+export interface TrendAiAnalysis {
+  scale_id: string
+  scale_name: string
+  analysis: string
+  citations: Citation[]
+  crisis: boolean
+  llm_used: boolean
+  disclaimer: string
 }
 
 export interface DataClearResult {

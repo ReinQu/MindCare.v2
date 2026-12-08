@@ -412,6 +412,14 @@ class TrendSummaryOut(BaseModel):
     direction: Literal["improved", "stable", "worsened", "insufficient"]
 
 
+class TrendAnalysisOut(BaseModel):
+    level: Literal["calm", "watch", "priority"]
+    headline: str
+    overview: str
+    suggestions: list[str]
+    crisis_reminder: str | None = None
+
+
 class TrendResponseOut(BaseModel):
     scale_id: str
     scale_name: str
@@ -419,6 +427,22 @@ class TrendResponseOut(BaseModel):
     points: list[TrendPointOut]
     reference_lines: list[TrendReferenceLineOut]
     summary: TrendSummaryOut
+    analysis: TrendAnalysisOut | None = None
+
+
+class TrendAiAnalysisRequest(BaseModel):
+    scale_id: str = Field(default="phq9", min_length=1, max_length=32)
+    limit: int = Field(default=30, ge=2, le=100)
+
+
+class TrendAiAnalysisOut(BaseModel):
+    scale_id: str
+    scale_name: str
+    analysis: str
+    citations: list[CitationOut]
+    crisis: bool
+    llm_used: bool
+    disclaimer: str
 
 
 class DataClearOut(BaseModel):

@@ -26,6 +26,7 @@ import type {
   LLMTestResult,
   ScaleDetail,
   ScaleSummary,
+  TrendAiAnalysis,
   TrendResponse,
   UsageList,
   WikiArticleDetail,
@@ -325,6 +326,16 @@ export function searchKnowledge(q: string, k = 5): Promise<KnowledgeSearchResult
 export function getTrend(scaleId: string, limit = 30): Promise<TrendResponse> {
   const params = new URLSearchParams({ scale_id: scaleId, limit: String(limit) })
   return request<TrendResponse>(`/insights/trend?${params.toString()}`)
+}
+
+export function generateTrendAiAnalysis(
+  scaleId: string,
+  limit = 30,
+): Promise<TrendAiAnalysis> {
+  return request<TrendAiAnalysis>('/insights/trend/ai-analysis', {
+    method: 'POST',
+    body: JSON.stringify({ scale_id: scaleId, limit }),
+  })
 }
 
 export function exportAllData(): Promise<Record<string, unknown>> {
