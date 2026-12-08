@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -26,5 +26,8 @@ Thumbs.db
 .vscode/
 .obsidian/
 
-# v2 ����ģ������
+# v2 本地模型配置
 settings.local.json
+
+# 本地个人笔记与开发复盘（仅本机保留，不上传远程）
+docs/

@@ -9,7 +9,7 @@ MindCare v2 是一个以 **AI 应用工程稳定性与隐私边界** 为核心�
 ## 一、30 秒一键启动（Docker，零 API Key 可完整体验）
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/ReinQu/MindCare.v2.git
 cd MindCare.v2
 docker compose up --build -d
 ```
@@ -25,6 +25,18 @@ docker compose up --build -d
 - **停止与清理**：
   - 停止服务（保留数据卷）：`docker compose down`
   - 彻底清空（连同数据卷）：`docker compose down -v`
+
+---
+
+## 界面预览（Screenshots）
+
+> 截图占位：将对应截图放入 `assets/screenshots/` 目录并推送即可自动展示。
+
+| 首页与量表入口 | 多会话流式问答与引用回链 |
+| :---: | :---: |
+| ![首页预览](assets/screenshots/home.png) | ![流式问答预览](assets/screenshots/chat.png) |
+| **量表测评趋势与双模式分析** | **自我探索与可视化** |
+| ![趋势分析预览](assets/screenshots/trend.png) | ![自我探索预览](assets/screenshots/explore.png) |
 
 ---
 
